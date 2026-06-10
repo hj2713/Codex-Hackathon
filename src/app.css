@@ -11,6 +11,15 @@
   --color-db-light: rgba(139, 92, 246, 0.08);
   --color-match: #22c55e; /* Soft Green */
   --color-match-light: rgba(34, 197, 94, 0.1);
+  --color-agent: #4f46e5;
+  --color-agent-light: rgba(79, 70, 229, 0.09);
+  --color-retrieval: #0d9488;
+  --color-retrieval-light: rgba(13, 148, 136, 0.1);
+  --color-tool: #d97706;
+  --color-tool-light: rgba(217, 119, 6, 0.1);
+  --color-memory: #7c3aed;
+  --color-memory-light: rgba(124, 58, 237, 0.09);
+  --color-verification: #0891b2;
   --color-inactive: #9ca3af; /* Gray-400 */
   --color-text-primary: #111827; /* Gray-900 */
   --color-text-secondary: #4b5563; /* Gray-600 */
@@ -26,6 +35,10 @@
   --z-canvas: 80;
   --z-popover: 100;
   --z-tooltip: 110;
+
+  /* Depth */
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 12px 28px rgba(15, 23, 42, 0.09);
 }
 
 * {
@@ -44,8 +57,24 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Header Styles */
-header {
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--color-query);
+  outline-offset: 2px;
+}
+
+/* Optional legacy header utility */
+.legacy-header {
   padding: 1.5rem 2rem;
   background-color: var(--bg-card);
   border-bottom: 1px solid var(--border-color);
@@ -104,7 +133,7 @@ header {
   border: 1px solid var(--border-color);
   border-radius: 0.75rem;
   padding: 1.25rem;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+  box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
   gap: 1rem;
@@ -112,7 +141,7 @@ header {
 }
 
 .premium-panel:hover {
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
+  box-shadow: var(--shadow-md);
 }
 
 /* Focus and Selective Dimming System */
@@ -121,7 +150,18 @@ header {
 }
 
 .dimmed {
-  opacity: 0.15 !important;
+  opacity: 0.32 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* SVG Overlay System */

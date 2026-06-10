@@ -49,17 +49,12 @@ RAG-Explainer/
 │   ├── app.css                     # Global theme variables, fonts, reset, and shared layouts
 │   ├── assets/                     # Static assets (images, icons, etc.)
 │   └── lib/
-│       ├── store.ts                # Unified state machine, corpus database, similarity calculations
-│       └── components/             # Reusable UI stages and overlays
-│           ├── QueryInput.svelte          # Stage 1: User text input & presets
-│           ├── EmbeddingStage.svelte      # Stage 2: Token badges & query vector mapping
-│           ├── VectorDBGrid.svelte        # Stage 3: DB cards & similarity scores
-│           ├── TopKRetrieval.svelte       # Stage 4: Retrieval parameters & prompt compiler
-│           ├── LlmGenerationStage.svelte  # Stage 5: Mock generation output simulation
-│           ├── SvgOverlays.svelte         # absolute SVG connector path coordinator
-│           ├── FormulaCard.svelte         # Floating LaTeX-style math detail card
-│           ├── GuideWalkthrough.svelte    # Bottom-docked tutorial step navigation controls
-│           └── RagTextbook.svelte         # Textbook panels at page bottom
+│       ├── stores/
+│       │   ├── store.ts             # Basic RAG state, corpus, and similarity calculations
+│       │   └── agenticStore.ts      # Agentic RAG scenarios, phases, and run state
+│       └── components/
+│           ├── basic/               # Basic RAG stages, overlays, guide, and textbook
+│           └── agentic/             # Agentic RAG canvas, overlay, and explainer
 └── Visualizer-Explainer/           # Visual orchestration master guides and playbooks
     ├── MASTER_PLAYBOOK.md          # Core architecture explanation
     ├── DESIGN_PATTERN_LIBRARY.md   # UX design patterns (Progressive disclosure, etc.)
@@ -91,7 +86,7 @@ graph TD
 ```
 
 ### Key Architectural Concepts
-1. **Unified Stores:** Components act as read-only renderers of stores. Modifying inputs writes directly to Svelte writable stores in `src/lib/store.ts`, propagating changes reactively.
+1. **Unified Stores:** Components act as read-only renderers of stores. Modifying inputs writes directly to Svelte writable stores in `src/lib/stores/`, propagating changes reactively.
 2. **Scroll-Centering Navigation:** The main layout is a horizontally scrollable container (`.rag-coordinator`). When the guide step changes (`$currentGuideStep`), `App.svelte` calculates the offset of the target column and scrolls it smoothly into view, triggering a coordinate recalculation.
 3. **Responsive Path Overlays:** Connections are calculated relative to the scrollable coordinator canvas. `SvgOverlays.svelte` observes layout elements and maps their absolute screen positions using `getBoundingClientRect()` adjusted for coordinate scroll offsets, rendering them dynamically on size adjustments.
 
@@ -101,7 +96,7 @@ graph TD
 
 ### Svelte & State Management
 *   **NO Svelte 5 Runes:** Although the project uses Svelte 5 as a dependency, the codebase **exclusively** uses Svelte 4 store syntax:
-    *   Initialize states using `writable(...)` or `derived(...)` inside `src/lib/store.ts`.
+    *   Initialize states using `writable(...)` or `derived(...)` inside `src/lib/stores/`.
     *   Access store values in Svelte templates using the `$` prefix (e.g. `$queryVector`).
     *   Update stores using `storeName.set()` or `storeName.update()`.
     *   Do **NOT** introduce `$state`, `$derived`, or `$props` runes.
@@ -109,7 +104,7 @@ graph TD
 
 ### TypeScript Rules
 *   Ensure all logical files and Svelte scripts use typescript (`<script lang="ts">`).
-*   Annotate custom function parameters and enforce interface exports (e.g. `DocumentChunk`, `SearchResult` defined in `src/lib/store.ts`).
+*   Annotate custom function parameters and enforce interface exports (e.g. `DocumentChunk`, `SearchResult` defined in `src/lib/stores/store.ts`).
 
 ### Layout & Style Conventions
 *   Avoid hardcoded component position offsets. Layout must use Flexbox or Grid.
@@ -129,14 +124,14 @@ graph TD
 
 ## 7. API Contracts & Communication
 
-*   **Local State Broadcasts:** There is no server API. Communication is synchronous, facilitated through writable stores in `src/lib/store.ts`.
+*   **Local State Broadcasts:** There is no server API. Communication is synchronous, facilitated through writable stores in `src/lib/stores/`.
 *   **Coordination Triggers:** A numeric store, `coordinateUpdateTrigger`, is incremented to force SVG redraws across unconnected elements.
 
 ---
 
 ## 8. Database Schema Overview & Data Access
 
-All data is defined in-memory in [src/lib/store.ts](file:///Users/himanshujhawar/Desktop/Developing/RAG-Explainer/src/lib/store.ts):
+All basic RAG data is defined in-memory in [src/lib/stores/store.ts](file:///Users/himanshujhawar/Desktop/Developing/RAG-Explainer/src/lib/stores/store.ts):
 *   **Document Chunk Schema (`DocumentChunk`):**
     ```typescript
     export interface DocumentChunk {
@@ -193,16 +188,16 @@ All data is defined in-memory in [src/lib/store.ts](file:///Users/himanshujhawar
 ## 13. Common Workflows
 
 ### Adding a New Stage to the Pipeline
-1. Add stage configuration or state stores in [src/lib/store.ts](file:///Users/himanshujhawar/Desktop/Developing/RAG-Explainer/src/lib/store.ts).
-2. Build a new Svelte component inside `src/lib/components/` representing the stage. Ensure it includes `.resize-watch` on its container.
+1. Add stage configuration or state stores in [src/lib/stores/store.ts](file:///Users/himanshujhawar/Desktop/Developing/RAG-Explainer/src/lib/stores/store.ts).
+2. Build a new Svelte component inside `src/lib/components/basic/` representing the stage. Ensure it includes `.resize-watch` on its container.
 3. Import and place the component in [src/App.svelte](file:///Users/himanshujhawar/Desktop/Developing/RAG-Explainer/src/App.svelte) within a `.pipeline-column` div.
-4. Add connector paths inside [src/lib/components/SvgOverlays.svelte](file:///Users/himanshujhawar/Desktop/Developing/RAG-Explainer/src/lib/components/SvgOverlays.svelte) by fetching the new component classes or IDs.
+4. Add connector paths inside [src/lib/components/basic/SvgOverlays.svelte](file:///Users/himanshujhawar/Desktop/Developing/RAG-Explainer/src/lib/components/basic/SvgOverlays.svelte) by fetching the new component classes or IDs.
 5. Extend the guide steps in `RagTextbook.svelte` and map the step highlights.
 
 ### Updating Document Corpus
-1. Edit the `DB_CORPUS` array in `src/lib/store.ts`.
+1. Edit the `DB_CORPUS` array in `src/lib/stores/store.ts`.
 2. Ensure new document vectors have exactly 16 dimensions and are wrapped in `normalizeVector([...])`.
-3. Add corresponding answer strings in `src/lib/components/LlmGenerationStage.svelte` matching the document's category.
+3. Add corresponding answer strings in `src/lib/components/basic/LlmGenerationStage.svelte` matching the document's category.
 
 ---
 

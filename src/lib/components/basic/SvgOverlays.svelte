@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
-  import { hoveredDocId, retrievedDocs, searchScores, coordinateUpdateTrigger, isSearching } from '../store';
+  import { hoveredDocId, retrievedDocs, searchScores, coordinateUpdateTrigger, isSearching } from '../../stores/store';
 
   interface PathData {
     d: string;

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { queryTokens, queryVector, isSearching, hoveredToken, hoveredTokenDims } from '../store';
+  import { queryTokens, queryVector, isSearching, hoveredToken, hoveredTokenDims } from '../../stores/store';
 
   // Helper to calculate background color based on vector value
   function getCellColor(val: number): string {
@@ -31,11 +31,15 @@
           <!-- svelte-ignore a11y-mouse-events-have-key-events -->
           <span
             class="token-badge"
+            role="button"
+            tabindex="0"
             class:searching={$isSearching}
             class:hovered={$hoveredToken === token}
             style="animation-delay: {idx * 50}ms"
             on:mouseenter={() => hoveredToken.set(token)}
             on:mouseleave={() => hoveredToken.set(null)}
+            on:focus={() => hoveredToken.set(token)}
+            on:blur={() => hoveredToken.set(null)}
           >
             "{token}"
           </span>
@@ -68,12 +72,17 @@
           <!-- svelte-ignore a11y-mouse-events-have-key-events -->
           <div
             class="vector-cell-vertical query-vector-cell dimmable"
+            role="button"
+            tabindex="0"
+            aria-label="Vector dimension {idx}, value {val.toFixed(4)}"
             class:dimmed={$isSearching || ($hoveredToken !== null && !$hoveredTokenDims.includes(idx))}
             class:hovered={hoveredDim === idx || ($hoveredToken !== null && $hoveredTokenDims.includes(idx))}
             style="background-color: {getCellColor(val)};"
             data-index={idx}
             on:mouseenter={() => { hoveredDim = idx; hoveredValue = val; }}
             on:mouseleave={() => { hoveredDim = null; hoveredValue = null; }}
+            on:focus={() => { hoveredDim = idx; hoveredValue = val; }}
+            on:blur={() => { hoveredDim = null; hoveredValue = null; }}
           >
             <span class="cell-index">{idx}</span>
           </div>

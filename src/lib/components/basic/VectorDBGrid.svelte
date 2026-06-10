@@ -8,7 +8,7 @@
     expandedDocId, 
     queryVector, 
     coordinateUpdateTrigger 
-  } from '../store';
+  } from '../../stores/store';
   import { slide } from 'svelte/transition';
 
   // Helper to color vector cells for documents (purple channel)
@@ -295,6 +295,7 @@
     text-overflow: ellipsis;
     display: -webkit-box;
     -webkit-line-clamp: 3;
+    line-clamp: 3;
     -webkit-box-orient: vertical;
   }
 

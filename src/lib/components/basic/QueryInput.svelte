@@ -1,6 +1,6 @@
 <script lang="ts">
   import { tick } from 'svelte';
-  import { inputText, PRESETS, isSearching, coordinateUpdateTrigger, hasSearched } from '../store';
+  import { inputText, PRESETS, isSearching, coordinateUpdateTrigger, hasSearched } from '../../stores/store';
   import { gsap } from 'gsap';
 
   function selectPreset(text: string) {

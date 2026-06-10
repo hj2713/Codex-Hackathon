@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { currentGuideStep, coordinateUpdateTrigger, isSearching } from '../store';
+  import { currentGuideStep, coordinateUpdateTrigger, isSearching } from '../../stores/store';
   import { fade } from 'svelte/transition';
 
   interface Step {
@@ -124,19 +124,15 @@
 
 <style>
   .walkthrough-docked-panel {
-    position: fixed;
-    bottom: 24px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 600px;
-    max-width: calc(100% - 48px);
+    position: relative;
+    width: 100%;
     background: rgba(255, 255, 255, 0.98);
     backdrop-filter: blur(8px);
     border: 1px solid var(--border-color);
     box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
     border-radius: 0.75rem;
     padding: 1.25rem;
-    z-index: var(--z-popover);
+    z-index: var(--z-interactive);
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
@@ -257,9 +253,8 @@
   }
 
   .re-enable-tutorial-btn {
-    position: fixed;
-    bottom: 24px;
-    right: 24px;
+    position: relative;
+    width: 100%;
     background: white;
     border: 1px solid var(--border-color);
     padding: 0.45rem 1rem;
@@ -269,7 +264,7 @@
     color: var(--color-text-secondary);
     cursor: pointer;
     box-shadow: 0 4px 6px rgba(0,0,0,0.05);
-    z-index: var(--z-popover);
+    z-index: var(--z-interactive);
     transition: all 0.2s;
   }
 

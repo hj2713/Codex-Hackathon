@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { retrievedDocs, isSearching } from '../store';
+  import { retrievedDocs, isSearching } from '../../stores/store';
 
   // State for mock generation typing effect
   let isGenerating = false;

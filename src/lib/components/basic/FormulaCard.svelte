@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { hoveredDocId, queryVector, searchResults } from '../store';
+  import { hoveredDocId, queryVector, searchResults } from '../../stores/store';
   import { onMount, tick } from 'svelte';
   import { fade } from 'svelte/transition';
 

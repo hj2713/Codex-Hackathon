@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { kValue, retrievedDocs, inputText, isSearching } from '../store';
+  import { kValue, retrievedDocs, inputText, isSearching } from '../../stores/store';
 </script>
 
 <div class="premium-panel retrieval-panel resize-watch">

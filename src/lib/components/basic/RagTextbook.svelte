@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { fade } from 'svelte/transition';
-  import { hoveredDocId, hoveredToken } from '../store';
+  import { hoveredDocId, hoveredToken } from '../../stores/store';
 
   let activeSection = 'sec-intro';
 
@@ -10,7 +10,10 @@
     { id: 'sec-tokens', label: '02. Tokens', title: 'Query & Tokenization' },
     { id: 'sec-embeddings', label: '03. Embeddings', title: 'Vector Embeddings' },
     { id: 'sec-search', label: '04. Vector Search', title: 'Cosine Similarity Search' },
-    { id: 'sec-retrieval', label: '05. Prompt Injection', title: 'Top-K Chunk Retrieval' }
+    { id: 'sec-retrieval', label: '05. Prompt Injection', title: 'Top-K Chunk Retrieval' },
+    { id: 'sec-ingestion', label: '06. Preparation', title: 'Ingestion & Chunking' },
+    { id: 'sec-generation', label: '07. Generation', title: 'Grounded Answer Generation' },
+    { id: 'sec-limits', label: '08. Limitations', title: 'Where Basic RAG Breaks Down' }
   ];
 
   function scrollToSection(id: string) {
@@ -98,8 +101,7 @@
         <ol>
           <li>
             <strong>Retrieval Stage:</strong> The user's input query is converted into a vector, compared against a 
-            <!-- svelte-ignore a11y-mouse-events-have-key-events -->
-            <span class="annotation-db clickable" on:mouseover={highlightDB} on:mouseout={clearHighlights}>Vector Database</span> 
+            <button class="annotation-db clickable inline-annotation" on:mouseover={highlightDB} on:mouseout={clearHighlights} on:focus={highlightDB} on:blur={clearHighlights}>Vector Database</button>
             to find relevant text fragments, and the top matching results are retrieved.
           </li>
           <li>
@@ -186,6 +188,42 @@
         </div>
 
         <p>This constructed prompt acts as the enriched input for the Large Language Model. Armed with this targeted context, the generator model can write a factually grounded, precise response without hallucinating details.</p>
+      </div>
+    </section>
+
+    <section id="sec-ingestion" class="textbook-section">
+      <div class="section-tag font-mono">06. Knowledge Preparation</div>
+      <h2 class="section-title">Document Ingestion, Chunking & Indexing</h2>
+      <div class="section-text">
+        <p>The searchable database does not begin as vectors. Source documents are first parsed, cleaned, and divided into <span class="annotation-db">chunks</span>. Basic RAG commonly applies one fixed chunk size and overlap across every document.</p>
+        <div class="textbook-callout note">
+          <div class="callout-title font-mono">Offline Preparation</div>
+          <p>Each chunk receives source metadata, is converted into an embedding, and is written to the vector index before user questions arrive. Keyword indexes may also be prepared for exact-term retrieval.</p>
+        </div>
+        <p>Fixed chunking is easy to operate, but it can split a rule from its exception, detach a table row from its headers, or combine unrelated topics. The Agentic RAG mode demonstrates how a preparation agent can select structure-aware policies instead.</p>
+      </div>
+    </section>
+
+    <section id="sec-generation" class="textbook-section">
+      <div class="section-tag font-mono">07. Grounded Generation</div>
+      <h2 class="section-title">From Compiled Prompt to Cited Answer</h2>
+      <div class="section-text">
+        <p>The generator reads the system instruction, selected context chunks, and original query together. A well-designed prompt asks the model to use only supported facts, acknowledge missing evidence, and associate claims with their source chunks.</p>
+        <p>Retrieval improves grounding, but the generator can still misread correct evidence or add unsupported details. Production systems therefore preserve source identifiers and evaluate whether each important answer claim is supported.</p>
+      </div>
+    </section>
+
+    <section id="sec-limits" class="textbook-section">
+      <div class="section-tag font-mono">08. Limits of a Fixed Pipeline</div>
+      <h2 class="section-title">Why Top-K Similarity Is Not Always Enough</h2>
+      <div class="section-text">
+        <p>A single retrieval pass treats simple and complex questions alike. It may retrieve when retrieval is unnecessary, miss multi-hop evidence, favor stale but semantically similar documents, or inject too many redundant chunks into the prompt.</p>
+        <ol>
+          <li><strong>Similarity is not authority:</strong> a close semantic match may be outdated or unofficial.</li>
+          <li><strong>One query may hide several tasks:</strong> comparisons and calculations often require decomposition.</li>
+          <li><strong>A fixed k ignores evidence quality:</strong> weak results should trigger a revised strategy, not automatic generation.</li>
+          <li><strong>Retrieval is not verification:</strong> the final answer still needs grounding and citation checks.</li>
+        </ol>
       </div>
     </section>
   </div>
@@ -554,11 +592,18 @@
     font-weight: 500;
   }
 
-  ol, ul {
+  ol {
     margin-left: 1.25rem;
     display: flex;
     flex-direction: column;
     gap: 0.4rem;
+  }
+
+  .inline-annotation {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    font: inherit;
   }
 
   li {
