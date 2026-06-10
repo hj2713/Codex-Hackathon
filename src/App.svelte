@@ -1,6 +1,7 @@
 <script lang="ts">
   import BasicRagExplainer from './lib/components/basic/BasicRagExplainer.svelte';
   import AgenticRagExplainer from './lib/components/agentic/AgenticRagExplainer.svelte';
+  import LiveIngestion from './lib/components/basic/LiveIngestion.svelte';
   import { explainerMode } from './lib/stores/agenticStore';
 </script>
 
@@ -22,13 +23,19 @@
       <span>Agentic RAG</span>
       <small>Adaptive reasoning loop</small>
     </button>
+    <button class:active={$explainerMode === 'ingestion'} on:click={() => explainerMode.set('ingestion')}>
+      <span>Live Ingestion</span>
+      <small>Document parsing & chunking</small>
+    </button>
   </div>
 </header>
 
 {#if $explainerMode === 'basic'}
   <BasicRagExplainer />
-{:else}
+{:else if $explainerMode === 'agentic'}
   <AgenticRagExplainer />
+{:else}
+  <LiveIngestion />
 {/if}
 
 <style>
@@ -82,7 +89,7 @@
 
   .mode-switch {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, 1fr);
     gap: 0.3rem;
     padding: 0.28rem;
     border: 1px solid var(--border-color);

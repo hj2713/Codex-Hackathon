@@ -93,14 +93,20 @@
   );
 
   function getQueryVariants(): string[] {
-    const variantsByScenario: Record<string, string[]> = {
-      single: ['original query', 'policy terminology', 'metadata filter'],
-      multihop: ['rail policy', 'air policy', 'emission factors'],
-      current: ['release query', 'date-filtered query', 'web fallback'],
-      structured: ['budget lookup', 'regional grouping', 'variance formula'],
-      insufficient: ['approved records', 'public filings', 'provenance check']
-    };
-    return variantsByScenario[$selectedScenario.id] ?? ['original query', 'expanded query', 'filtered query'];
+    const queryLower = $agentQuery.toLowerCase();
+    if (/compare|versus|vs|both|rail|air/i.test(queryLower)) {
+      return ['rail policy', 'air policy', 'emissions factors'];
+    }
+    if (/budget|percent|region|exceed|finance/i.test(queryLower)) {
+      return ['budget lookup', 'regional grouping', 'variance formula'];
+    }
+    if (/latest|recent|release|current|this week/i.test(queryLower)) {
+      return ['release query', 'date-filtered query', 'web fallback'];
+    }
+    if (/confidential|draft|acquisition|board/i.test(queryLower)) {
+      return ['approved records', 'public filings', 'provenance check'];
+    }
+    return ['original query', 'semantic expansion', 'metadata filter'];
   }
 
   function selectPhase(phase: AgentPhase) {

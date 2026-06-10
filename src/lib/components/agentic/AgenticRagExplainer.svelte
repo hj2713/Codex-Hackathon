@@ -10,6 +10,7 @@
     agentIsRunning,
     agentIteration,
     agentQuery,
+    agentKValue,
     agentRun,
     agentSkipAnimation,
     agentStepIndex,
@@ -50,6 +51,15 @@
   $: currentPhaseIndex = getPhaseIndex($activeAgentPhase);
   $: activeCandidates = ['retrieve', 'rerank', 'build-context', 'generate', 'verify', 'reflect', 'complete'].includes($activeAgentPhase);
   $: if ($activeAgentPhase === 'reflect') agentIteration.set(2);
+  $: if ($activeAgentPhase === 'complete' && $selectedScenario.reflectionRequired) agentIteration.set(2);
+
+  let lastQuery = $agentQuery;
+  $: if ($agentQuery !== lastQuery) {
+    lastQuery = $agentQuery;
+    agentStepIndex.set(0);
+    agentIteration.set(1);
+    agentCoordinateUpdateTrigger.update((value) => value + 1);
+  }
 
   function stepTo(index: number) {
     const next = Math.max(0, Math.min(index, maxStep));
@@ -205,6 +215,18 @@
       <div class="query-meta">
         <span>Route: <strong>{$selectedScenario.route}</strong></span>
         <span>Iteration: <strong>{$agentIteration}/2</strong></span>
+        <span class="topk-control">
+          Top K:
+          <input 
+            type="range" 
+            min="1" 
+            max="5" 
+            bind:value={$agentKValue} 
+            disabled={$agentIsRunning} 
+            class="topk-range" 
+          />
+          <strong>{$agentKValue}</strong>
+        </span>
         <span>Local deterministic demo</span>
       </div>
     </div>
@@ -476,8 +498,11 @@
   .query-copy { display: grid; gap: 0.4rem; }
   .query-copy > span { color: var(--color-agent); font-size: 0.62rem; font-weight: 800; }
   textarea { width: 100%; resize: vertical; border: 1px solid var(--border-color); border-radius: 0.6rem; padding: 0.65rem; font: 600 0.86rem var(--font-sans); color: var(--color-text-primary); }
-  .query-meta { display: flex; flex-wrap: wrap; gap: 0.5rem; color: var(--color-text-tertiary); font-size: 0.66rem; }
+  .query-meta { display: flex; flex-wrap: wrap; gap: 0.5rem; color: var(--color-text-tertiary); font-size: 0.66rem; align-items: center; }
   .query-meta span { padding: 0.22rem 0.45rem; background: var(--bg-main); border-radius: 99px; }
+  .topk-control { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .topk-range { -webkit-appearance: none; appearance: none; width: 50px; height: 4px; border-radius: 2px; background: var(--border-color); outline: none; cursor: pointer; }
+  .topk-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 10px; height: 10px; border-radius: 50%; background: var(--color-agent); cursor: pointer; }
   .run-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.4rem; }
   .run-controls button, .review-buttons button {
     border: 1px solid var(--border-color); background: var(--bg-card); color: var(--color-text-secondary);
